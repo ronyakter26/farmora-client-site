@@ -3,6 +3,10 @@ import { Suspense } from "react";
 import Banner from "@/components/Banner";
 import Categories from "@/components/Categories";
 import FeaturedBatches from "@/components/FeaturedBatches";
+import HowItWorks from "@/components/HowItWorks";
+import JoinAsOperator from "@/components/JoinAsOperator";
+
+
 
 export default function Home() {
   return (
@@ -19,6 +23,8 @@ export default function Home() {
       >
         <FeaturedBatches />
       </Suspense>
+            <HowItWorks />
+<JoinAsOperator />
     </main>
   );
 }
