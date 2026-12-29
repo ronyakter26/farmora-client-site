@@ -31,6 +31,9 @@ export default function ProfilePage() {
     );
   }
 
+  const user = session.user;
+  const role = user.role || "user";
+
   return (
     <main className="min-h-screen bg-green-50 px-5 py-12">
       <div className="mx-auto max-w-2xl rounded-2xl bg-white p-8 shadow-md">
@@ -47,18 +50,64 @@ export default function ProfilePage() {
           </p>
         </div>
 
-        <div className="space-y-5">
+        <div className="space-y-4">
           <div className="rounded-lg bg-green-50 p-4">
             <p className="text-sm text-gray-500">Full Name</p>
             <p className="mt-1 font-semibold text-gray-800">
-              {session.user.name || "Not available"}
+              {user.name || "Not available"}
             </p>
           </div>
 
           <div className="rounded-lg bg-green-50 p-4">
             <p className="text-sm text-gray-500">Email Address</p>
             <p className="mt-1 font-semibold text-gray-800">
-              {session.user.email}
+              {user.email}
+            </p>
+          </div>
+
+          <div className="rounded-lg bg-green-50 p-4">
+            <p className="text-sm text-gray-500">Account Type</p>
+            <p className="mt-1 font-semibold capitalize text-green-800">
+              {role}
+            </p>
+          </div>
+
+          <div className="rounded-lg bg-green-50 p-4">
+            <p className="text-sm text-gray-500">Phone Number</p>
+            <p className="mt-1 font-semibold text-gray-800">
+              {user.phone || "Not available"}
+            </p>
+          </div>
+
+          <div className="rounded-lg bg-green-50 p-4">
+            <p className="text-sm text-gray-500">District</p>
+            <p className="mt-1 font-semibold text-gray-800">
+              {user.district || "Not available"}
+            </p>
+          </div>
+
+          {role === "operator" && (
+            <>
+              <div className="rounded-lg bg-green-50 p-4">
+                <p className="text-sm text-gray-500">Farm/Group Name</p>
+                <p className="mt-1 font-semibold text-gray-800">
+                  {user.farmName || "Not available"}
+                </p>
+              </div>
+
+              <div className="rounded-lg bg-green-50 p-4">
+                <p className="text-sm text-gray-500">Verification Status</p>
+                <p className="mt-1 font-semibold text-orange-600">
+                  {user.isVerified ? "Verified" : "Waiting for Admin Verification"}
+                </p>
+              </div>
+            </>
+          )}
+
+          <div className="rounded-lg bg-green-50 p-4">
+            <p className="text-sm text-gray-500">Address</p>
+            <p className="mt-1 font-semibold text-gray-800">
+              {user.address || "Not available"}
             </p>
           </div>
         </div>

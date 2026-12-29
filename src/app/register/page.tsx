@@ -6,12 +6,35 @@ import { useState } from "react";
 import { signUp, signIn } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 
+const districts = [
+  "Bagerhat", "Bandarban", "Barguna", "Barishal", "Bhola",
+  "Bogura", "Brahmanbaria", "Chandpur", "Chattogram",
+  "Chuadanga", "Cox's Bazar", "Cumilla", "Dhaka", "Dinajpur",
+  "Faridpur", "Feni", "Gaibandha", "Gazipur", "Gopalganj",
+  "Habiganj", "Jamalpur", "Jashore", "Jhalokati", "Jhenaidah",
+  "Joypurhat", "Khagrachhari", "Khulna", "Kishoreganj",
+  "Kurigram", "Kushtia", "Lakshmipur", "Lalmonirhat",
+  "Madaripur", "Magura", "Manikganj", "Meherpur",
+  "Moulvibazar", "Munshiganj", "Mymensingh", "Naogaon",
+  "Narail", "Narayanganj", "Narsingdi", "Natore",
+  "Netrokona", "Nilphamari", "Noakhali", "Pabna",
+  "Panchagarh", "Patuakhali", "Pirojpur", "Rajbari",
+  "Rajshahi", "Rangamati", "Rangpur", "Satkhira",
+  "Shariatpur", "Sherpur", "Sirajganj", "Sunamganj",
+  "Sylhet", "Tangail", "Thakurgaon",
+];
+
 export default function RegisterPage() {
   const router = useRouter();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [phone, setPhone] = useState("");
+  const [district, setDistrict] = useState("");
+  const [accountType, setAccountType] = useState("user");
+  const [farmName, setFarmName] = useState("");
+
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
@@ -20,19 +43,37 @@ export default function RegisterPage() {
     e.preventDefault();
     setError("");
 
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
+
+    if (!/[A-Z]/.test(password)) {
+      setError("Password must contain at least one uppercase letter.");
+      return;
+    }
+
+    if (!/[a-z]/.test(password)) {
+      setError("Password must contain at least one lowercase letter.");
+      return;
+    }
+
+    if (accountType === "operator" && !farmName.trim()) {
+      setError("Please enter your Farm/Group Name.");
       return;
     }
 
     setLoading(true);
 
     try {
-        alert("Email being sent: " + email);
       const result = await signUp.email({
         name,
         email,
         password,
+        role: accountType,
+        phone,
+        district,
+        farmName: accountType === "operator" ? farmName : "",
       });
 
       if (result.error) {
@@ -117,13 +158,80 @@ export default function RegisterPage() {
             <input
               type="password"
               required
-              minLength={8}
+              minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 8 characters"
+              placeholder="Minimum 6 characters"
+              className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1B5E35]"
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Must contain uppercase and lowercase letters.
+            </p>
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-gray-700">
+              Phone Number
+            </label>
+            <input
+              type="tel"
+              required
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="Enter your phone number"
               className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1B5E35]"
             />
           </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-gray-700">
+              District
+            </label>
+            <select
+              required
+              value={district}
+              onChange={(e) => setDistrict(e.target.value)}
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#1B5E35]"
+            >
+              <option value="">Select your district</option>
+              {districts.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-gray-700">
+              Account Type
+            </label>
+            <select
+              required
+              value={accountType}
+              onChange={(e) => setAccountType(e.target.value)}
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#1B5E35]"
+            >
+              <option value="user">User</option>
+              <option value="operator">Operator</option>
+            </select>
+          </div>
+
+          {accountType === "operator" && (
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-gray-700">
+                Farm/Group Name
+              </label>
+              <input
+                type="text"
+                required
+                value={farmName}
+                onChange={(e) => setFarmName(e.target.value)}
+                placeholder="Enter your farm or group name"
+                className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1B5E35]"
+              />
+            </div>
+          )}
 
           {error && (
             <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
@@ -163,10 +271,7 @@ export default function RegisterPage() {
 
         <p className="mt-6 text-center text-sm text-gray-600">
           Already have an account?{" "}
-          <Link
-            href="/login"
-            className="font-bold text-[#1B5E35] hover:underline"
-          >
+          <Link href="/login" className="font-bold text-[#1B5E35] hover:underline">
             Login
           </Link>
         </p>
