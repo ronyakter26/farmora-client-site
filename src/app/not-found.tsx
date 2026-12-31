@@ -38,8 +38,7 @@ export default function NotFound() {
         </div>
 
         <p className="text-sm text-gray-400 mt-12">
-          © {new Date().getFullYear()} Farmora — Fresh from Farm to You.
-        </p>
+© 2026 Farmora — Fresh from Farm to You.        </p>
       </div>
     </main>
   );
