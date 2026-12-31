@@ -1,7 +1,7 @@
 export const instant = false;
 import Link from "next/link";
 import { notFound } from "next/navigation";
-
+import PreOrderButton from "@/components/batches/PreOrderButton";
 interface Batch {
   _id: string;
   title: string;
@@ -181,16 +181,7 @@ const BatchDetailsPage = async ({
               </div>
             </div>
 
-            <button
-              disabled={batch.status !== "open" || batch.availableKg <= 0}
-              className="mt-8 w-full rounded-full bg-[#1B5E35] px-6 py-4 font-bold text-white transition hover:bg-[#65A843] disabled:cursor-not-allowed disabled:bg-gray-400"
-            >
-              Pre-order Now
-            </button>
-
-            <p className="mt-3 text-center text-xs text-gray-400">
-              Pre-order and payment options will be available after login.
-            </p>
+            <PreOrderButton batch={batch} />
           </div>
         </div>
       </section>

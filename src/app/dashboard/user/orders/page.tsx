@@ -39,6 +39,7 @@ export default function UserOrdersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeFilter, setActiveFilter] = useState("All");
+  const [payingOrderId, setPayingOrderId] = useState("");
 
   useEffect(() => {
     if (isPending) return;
@@ -80,6 +81,44 @@ export default function UserOrdersPage() {
 
     fetchOrders();
   }, [session, isPending]);
+
+  const handlePayment = async (orderId: string) => {
+    try {
+      setError("");
+      setPayingOrderId(orderId);
+
+      const apiUrl =
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
+      const response = await fetch(`${apiUrl}/api/payments`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({ orderId }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Payment initialization failed");
+      }
+
+      const gatewayPageURL = result.data?.gatewayPageURL;
+
+      if (!gatewayPageURL) {
+        throw new Error("Payment gateway URL was not returned.");
+      }
+
+      window.location.assign(gatewayPageURL);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Payment failed. Please try again."
+      );
+      setPayingOrderId("");
+    }
+  };
 
   const filteredOrders =
     activeFilter === "All"
@@ -188,6 +227,14 @@ export default function UserOrdersPage() {
                   <p className="mt-1 text-sm text-gray-500">
                     Farm: {order.batchId?.farmName || "N/A"}
                   </p>
+                  <p className="mt-1 text-sm text-gray-500">
+                    Harvest Date:{" "}
+                    {order.batchId?.harvestDate
+                      ? new Date(
+                          order.batchId.harvestDate
+                        ).toLocaleDateString("en-GB")
+                      : "N/A"}
+                  </p>
                   <p className="text-sm text-gray-500">
                     Quantity: {order.quantityKg} kg
                   </p>
@@ -226,16 +273,26 @@ export default function UserOrdersPage() {
                         : "Unpaid"}
                     </span>
                   </div>
+
+                  {order.paymentStatus !== "paid" &&
+                    order.status !== "cancelled" &&
+                    order.status !== "failed" && (
+                      <button
+                        onClick={() => handlePayment(order._id)}
+                        disabled={payingOrderId !== ""}
+                        className="w-full rounded-lg bg-green-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                      >
+                        {payingOrderId === order._id
+                          ? "Redirecting..."
+                          : "Pay Now"}
+                      </button>
+                    )}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-2 border-t bg-gray-50 px-4 py-3 text-sm text-gray-600 sm:grid-cols-3">
-                <p>
-                  Price: ৳{order.pricePerKg}/kg
-                </p>
-                <p>
-                  Delivery: ৳{order.deliveryCharge}
-                </p>
+                <p>Price: ৳{order.pricePerKg}/kg</p>
+                <p>Delivery: ৳{order.deliveryCharge}</p>
                 <p>
                   Date: {new Date(order.createdAt).toLocaleDateString("en-GB")}
                 </p>
