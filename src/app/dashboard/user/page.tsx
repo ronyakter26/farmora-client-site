@@ -86,7 +86,7 @@ export default function UserDashboard() {
           </Link>
 
           <Link
-            href="/dashboard/profile"
+            href="/profile"
             className="rounded-2xl border border-green-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
           >
             <div className="text-3xl">👤</div>
